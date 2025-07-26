@@ -54,96 +54,193 @@ class CalendarGrid extends StatelessWidget {
   }
 
   Widget _buildDayCell(CalendarDay day, bool isLunarVisible) {
-    BoxDecoration decoration = const BoxDecoration();
+    const double diameter = 36.0; // 定义统一的直径
+    final isToday = DateUtils.isSameDay(day.date, DateTime.now());
+
+    // 1. 确定背景“轨道”的样式
+    BoxDecoration? rangeDecoration;
+    if (day.isStartDate || day.isInRange || day.isEndDate) {
+      final color = Colors.blue.shade100;
+      BorderRadius borderRadius;
+
+      if (day.isStartDate && day.isEndDate) {
+        borderRadius = BorderRadius.circular(diameter / 2);
+      } else if (day.isStartDate) {
+        borderRadius = BorderRadius.horizontal(left: Radius.circular(diameter / 2));
+      } else if (day.isEndDate) {
+        borderRadius = BorderRadius.horizontal(right: Radius.circular(diameter / 2));
+      } else {
+        borderRadius = BorderRadius.zero;
+      }
+      rangeDecoration = BoxDecoration(color: color, borderRadius: borderRadius);
+    }
+
+    // 2. 确定文本颜色和样式
     Color textColor = day.isCurrentMonth ? Colors.black : Colors.grey.shade400;
     double fontSize = 14;
     FontWeight fontWeight = FontWeight.bold;
 
-    final isToday = DateUtils.isSameDay(day.date, DateTime.now());
-
-    // 范围选择的背景样式
-    if (day.isInRange) {
-      decoration = BoxDecoration(
-        color: Colors.blue.shade100,
-        borderRadius: BorderRadius.zero,
-      );
-    }
-    if (day.isStartDate) {
-      decoration = BoxDecoration(
-        color: day.isEndDate ? Colors.blue.shade300 : Colors.blue.shade100,
-        shape: day.isEndDate ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: day.isEndDate
-            ? null
-            : const BorderRadius.horizontal(left: Radius.circular(50)),
-      );
-    }
-    if (day.isEndDate) {
-      decoration = BoxDecoration(
-        color: day.isStartDate ? Colors.blue.shade300 : Colors.blue.shade100,
-        shape: day.isStartDate ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: day.isStartDate
-            ? null
-            : const BorderRadius.horizontal(right: Radius.circular(50)),
-      );
-    }
-
-    // 单选或端点的样式会覆盖范围样式
     if (day.isSelected) {
-      decoration = BoxDecoration(
-        color: Colors.blue.shade300,
-        shape: BoxShape.circle,
-      );
-      textColor = Colors.white;
-      fontSize = 16;
-    } else if (day.isStartDate || day.isEndDate) {
       textColor = Colors.white;
       fontSize = 16;
     } else if (day.isInRange) {
       textColor = Colors.blue.shade800;
-    }
-
-    // 未选中时的“今天”样式
-    if (isToday && !day.isSelected && !day.isInRange && !day.isStartDate && !day.isEndDate) {
+    } else if (isToday) {
       textColor = Colors.blue.shade300;
     }
 
     return GestureDetector(
       onTap: () => onDateSelected(day.date),
       onLongPress: () => onDateLongPressed(day.date),
-      child: Container(
-        decoration: decoration,
-        margin: day.isInRange && !day.isStartDate && !day.isEndDate
-            ? const EdgeInsets.symmetric(vertical: 4.5) // 为范围内的日期添加垂直边距，使其看起来像一个条带
-            : null,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              '${day.date.day}',
-              style: TextStyle(
-                color: textColor,
-                fontSize: fontSize,
-                fontWeight: fontWeight,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // 第一层：绘制连续的背景“轨道”
+          if (rangeDecoration != null)
+            Container(
+              height: diameter, // 使用统一直径
+              decoration: rangeDecoration,
+            ),
+
+          // 第二层：在端点上绘制深色的圆形背景
+          if (day.isSelected)
+            Container(
+              width: diameter, // 使用统一直径
+              height: diameter, // 使用统一直径
+              decoration: BoxDecoration(
+                color: Colors.blue.shade300,
+                shape: BoxShape.circle,
               ),
             ),
-            if (isLunarVisible && day.lunarDate.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 2.0),
-                child: Text(
-                  day.lunarDate,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: day.isInRange || day.isSelected || day.isStartDate || day.isEndDate
-                        ? textColor.withOpacity(0.8)
-                        : (day.isCurrentMonth ? Colors.grey.shade600 : Colors.grey.shade400),
-                  ),
+
+          // 第三层：放置文本内容
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '${day.date.day}',
+                style: TextStyle(
+                  color: textColor,
+                  fontSize: fontSize,
+                  fontWeight: fontWeight,
                 ),
               ),
-          ],
-        ),
+              if (isLunarVisible && day.lunarDate.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2.0),
+                  child: Text(
+                    day.lunarDate,
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: day.isInRange || day.isSelected
+                          ? textColor.withOpacity(0.8)
+                          : (day.isCurrentMonth
+                          ? Colors.grey.shade600
+                          : Colors.grey.shade400),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
+
+  // Widget _buildDayCell(CalendarDay day, bool isLunarVisible) {
+  //   final isToday = DateUtils.isSameDay(day.date, DateTime.now());
+  //
+  //   // 1. 确定背景“轨道”的样式
+  //   BoxDecoration? rangeDecoration;
+  //   if (day.isStartDate || day.isInRange || day.isEndDate) {
+  //     final color = Colors.blue.shade100;
+  //     BorderRadius borderRadius;
+  //
+  //     if (day.isStartDate && day.isEndDate) {
+  //       // 单日范围，就是一个圆形
+  //       borderRadius = BorderRadius.circular(100);
+  //     } else if (day.isStartDate) {
+  //       // 范围开始，左边是半圆
+  //       borderRadius = const BorderRadius.horizontal(left: Radius.circular(100));
+  //     } else if (day.isEndDate) {
+  //       // 范围结束，右边是半圆
+  //       borderRadius = const BorderRadius.horizontal(right: Radius.circular(100));
+  //     } else {
+  //       // 范围中间，是矩形
+  //       borderRadius = BorderRadius.zero;
+  //     }
+  //     rangeDecoration = BoxDecoration(color: color, borderRadius: borderRadius);
+  //   }
+  //
+  //   // 2. 确定文本颜色和样式
+  //   Color textColor = day.isCurrentMonth ? Colors.black : Colors.grey.shade400;
+  //   double fontSize = 14;
+  //   FontWeight fontWeight = FontWeight.bold;
+  //
+  //   if (day.isSelected) { // isSelected 为 true 代表是端点
+  //     textColor = Colors.white;
+  //     fontSize = 16;
+  //   } else if (day.isInRange) {
+  //     textColor = Colors.blue.shade800;
+  //   } else if (isToday) {
+  //     textColor = Colors.blue.shade300;
+  //   }
+  //
+  //   return GestureDetector(
+  //     onTap: () => onDateSelected(day.date),
+  //     onLongPress: () => onDateLongPressed(day.date),
+  //     child: Stack(
+  //       alignment: Alignment.center,
+  //       children: [
+  //         // 第一层：绘制连续的背景“轨道”
+  //         if (rangeDecoration != null)
+  //           Container(
+  //             margin: const EdgeInsets.symmetric(vertical: 2),
+  //             decoration: rangeDecoration,
+  //           ),
+  //
+  //         // 第二层：在端点上绘制深色的圆形背景
+  //         if (day.isSelected)
+  //           Container(
+  //             decoration: BoxDecoration(
+  //               color: Colors.blue.shade300,
+  //               shape: BoxShape.circle,
+  //             ),
+  //           ),
+  //
+  //         // 第三层：放置文本内容
+  //         Column(
+  //           mainAxisAlignment: MainAxisAlignment.center,
+  //           children: [
+  //             Text(
+  //               '${day.date.day}',
+  //               style: TextStyle(
+  //                 color: textColor,
+  //                 fontSize: fontSize,
+  //                 fontWeight: fontWeight,
+  //               ),
+  //             ),
+  //             if (isLunarVisible && day.lunarDate.isNotEmpty)
+  //               Padding(
+  //                 padding: const EdgeInsets.only(top: 2.0),
+  //                 child: Text(
+  //                   day.lunarDate,
+  //                   style: TextStyle(
+  //                     fontSize: 10,
+  //                     color: day.isInRange || day.isSelected
+  //                         ? textColor.withOpacity(0.8)
+  //                         : (day.isCurrentMonth
+  //                         ? Colors.grey.shade600
+  //                         : Colors.grey.shade400),
+  //                   ),
+  //                 ),
+  //               ),
+  //           ],
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   List<CalendarDay> _generateMonthDays() {
     final List<CalendarDay> days = [];

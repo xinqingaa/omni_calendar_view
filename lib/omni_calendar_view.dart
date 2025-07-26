@@ -38,7 +38,7 @@ class OmniCalendarView extends StatefulWidget {
     super.key,
     required this.controller,
     this.showSurroundingDays = true,
-    this.showLunar = true,
+    this.showLunar = false,
     this.locale = const Locale('zh', 'CN'),
     this.onHeaderTap,
     this.onDateSelected,
@@ -121,6 +121,24 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
         referenceDate.month + monthsSinceReference, 1);
   }
 
+  /// 检查是否需要翻页，如果需要则执行动画
+  void _handlePageTransition(DateTime targetDate) {
+    // 仅当年月不同时才进行翻页
+    if (targetDate.year != widget.controller.displayedDate.year ||
+        targetDate.month != widget.controller.displayedDate.month) {
+      // 需要延迟执行，以等待控制器状态更新完毕
+      Future.delayed(const Duration(milliseconds: 50), () {
+        if (!_pageController.hasClients) return;
+        _pageController.animateToPage(
+          _calculatePageForDate(targetDate),
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+        );
+      });
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final localizations = OmniLocalizations(widget.locale);
@@ -141,7 +159,9 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
             final double cellAspectRatio = isLunarVisible ? 0.9 : 1.2;
             final double calendarHeight = (constraints.maxWidth / 7) * 6 / cellAspectRatio;
             print("calendarHeight$calendarHeight");
-            return SizedBox(
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
               height: calendarHeight,
               child: PageView.builder(
                 controller: _pageController,
@@ -160,12 +180,14 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
                     onDateSelected: (date) {
                       widget.controller.selectDate(date);
                       widget.onDateSelected?.call(date);
+                      _handlePageTransition(date);
                     },
                     onDateLongPressed: (date) {
                       widget.controller.handleLongPress(date);
                       if (widget.onDateRangeSelected != null && widget.controller.selectedDateRange != null) {
                         widget.onDateRangeSelected!(widget.controller.selectedDateRange!);
                       }
+                      _handlePageTransition(date);
                     },
                   );
                 },

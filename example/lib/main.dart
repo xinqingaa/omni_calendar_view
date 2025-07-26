@@ -33,7 +33,7 @@ class _ExamplePageState extends State<ExamplePage> {
   late final OmniCalendarController _controller;
 
   // 用于演示外部控制的状态变量
-  final bool _showLunar = true;
+  final bool _showLunar = false;
   final bool _showSurroundingDays = true;
   final Locale _locale = const Locale('zh', 'CN');
 
