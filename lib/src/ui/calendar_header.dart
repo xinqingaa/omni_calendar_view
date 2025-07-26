@@ -1,0 +1,103 @@
+// lib/src/ui/calendar_header.dart
+
+import 'package:flutter/material.dart';
+import 'package:omni_calendar_view/src/controller/omni_calendar_controller.dart';
+import 'package:omni_calendar_view/src/ui/custom_switch.dart';
+import 'package:omni_calendar_view/src/utils/localization_util.dart';
+
+class CalendarHeader extends StatelessWidget {
+  final OmniCalendarController controller;
+  final VoidCallback? onHeaderTap;
+  final Locale locale;
+
+  const CalendarHeader({
+    super.key,
+    required this.controller,
+    required this.locale,
+    this.onHeaderTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // 使用 AnimatedBuilder 监听控制器变化
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        return Column(
+          children: [
+            _buildTopBar(context),
+            const SizedBox(height: 12),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTopBar(BuildContext context) {
+    final localizations = OmniLocalizations(locale);
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        _buildLeftSection(localizations),
+        _buildRightSection(localizations),
+      ],
+    );
+  }
+
+  Widget _buildLeftSection(OmniLocalizations localizations) {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: onHeaderTap,
+          child: Text(
+            localizations.getYearMonth(
+                controller.displayedDate.year, controller.displayedDate.month),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
+        // 仅在中文环境下显示开关
+        if (localizations.isChinese) ...[
+          const SizedBox(width: 8),
+          CustomSwitch(
+            value: controller.showLunar,
+            onChanged: (value) => controller.toggleLunar(value),
+          ),
+          const SizedBox(width: 4),
+          Text(localizations.lunarLabel, style: const TextStyle(fontSize: 12)),
+        ]
+      ],
+    );
+  }
+
+  Widget _buildRightSection(OmniLocalizations localizations) {
+    if (controller.selectionType == SelectionType.range &&
+        controller.selectedDateRange != null) {
+      final range = controller.selectedDateRange!;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${localizations.startLabel}: ${range.start.year}.${range.start.month.toString().padLeft(2, '0')}.${range.start.day.toString().padLeft(2, '0')}',
+            style: const TextStyle(fontSize: 12, color: Colors.black54),
+          ),
+          if (range.end != range.start)
+            Text(
+              '${localizations.endLabel}: ${range.end.year}.${range.end.month.toString().padLeft(2, '0')}.${range.end.day.toString().padLeft(2, '0')}',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+        ],
+      );
+    }
+
+    if (controller.selectedDate != null) {
+      final date = controller.selectedDate!;
+      return Text(
+        localizations.getFormattedDate(date),
+        style: const TextStyle(fontSize: 14, color: Colors.black87),
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+}
