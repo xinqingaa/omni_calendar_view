@@ -59,12 +59,12 @@ class CalendarHeader extends StatelessWidget {
         // 仅在中文环境下显示开关
         if (localizations.isChinese) ...[
           const SizedBox(width: 8),
+          Text(localizations.lunarLabel, style: TextStyle(fontSize: 12 , fontWeight: FontWeight.w500 )),
+          const SizedBox(width: 4),
           CustomSwitch(
             value: controller.showLunar,
             onChanged: (value) => controller.toggleLunar(value),
           ),
-          const SizedBox(width: 4),
-          Text(localizations.lunarLabel, style: const TextStyle(fontSize: 12)),
         ]
       ],
     );
@@ -78,13 +78,13 @@ class CalendarHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            '${localizations.startLabel}: ${range.start.year}.${range.start.month.toString().padLeft(2, '0')}.${range.start.day.toString().padLeft(2, '0')}',
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            '${localizations.startLabel}: ${range.start.year}-${range.start.month.toString().padLeft(2, '0')}-${range.start.day.toString().padLeft(2, '0')}',
+            style:  TextStyle(fontSize: 12, color: Colors.blue.shade800 , fontWeight: FontWeight.w500 ),
           ),
           if (range.end != range.start)
             Text(
-              '${localizations.endLabel}: ${range.end.year}.${range.end.month.toString().padLeft(2, '0')}.${range.end.day.toString().padLeft(2, '0')}',
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
+              '${localizations.endLabel}: ${range.end.year}-${range.end.month.toString().padLeft(2, '0')}-${range.end.day.toString().padLeft(2, '0')}',
+              style: TextStyle(fontSize: 12, color: Colors.blue.shade800, fontWeight: FontWeight.w500 ),
             ),
         ],
       );
@@ -94,7 +94,7 @@ class CalendarHeader extends StatelessWidget {
       final date = controller.selectedDate!;
       return Text(
         localizations.getFormattedDate(date),
-        style: const TextStyle(fontSize: 14, color: Colors.black87),
+        style: TextStyle(fontSize: 14, color: Colors.blue.shade800, fontWeight: FontWeight.w500),
       );
     }
 

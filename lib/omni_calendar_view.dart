@@ -142,7 +142,7 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
   @override
   Widget build(BuildContext context) {
     final localizations = OmniLocalizations(widget.locale);
-    final isLunarVisible = widget.showLunar && localizations.isChinese;
+    final isLunarVisible = widget.controller.showLunar && localizations.isChinese;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -156,9 +156,8 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
         LayoutBuilder(
           builder: (context, constraints) {
             // 动态计算高度
-            final double cellAspectRatio = isLunarVisible ? 0.9 : 1.2;
+            final double cellAspectRatio = isLunarVisible ? 0.9 : 1;
             final double calendarHeight = (constraints.maxWidth / 7) * 6 / cellAspectRatio;
-            print("calendarHeight$calendarHeight");
             return AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
