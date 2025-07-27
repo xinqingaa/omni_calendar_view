@@ -35,7 +35,7 @@ class _ExamplePageState extends State<ExamplePage> {
   // 用于演示外部控制的状态变量
   final bool _showLunar = false;
   final bool _showSurroundingDays = true;
-  final Locale _locale = const Locale('zh', 'CN');
+  late Locale _locale = const Locale('en', 'EN');
 
   @override
   void initState() {
@@ -52,6 +52,18 @@ class _ExamplePageState extends State<ExamplePage> {
     super.dispose();
   }
 
+  void _changeLocale(){
+    if(_locale == const Locale('en', 'EN')){
+      setState(() {
+        _locale = const Locale('zh', 'CN');
+      });
+    }else{
+      setState(() {
+        _locale = const Locale('en', 'EN');
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -64,12 +76,15 @@ class _ExamplePageState extends State<ExamplePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 2. 将控制器传入日历组件
+              ElevatedButton(
+                onPressed: _changeLocale,
+                child: Text("切换语言")
+              ),
               Card(
                 elevation: 4,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 child: Padding(
-                  padding: const EdgeInsets.all(8.0),
+                  padding: EdgeInsets.all(8.0),
                   child: OmniCalendarView(
                     controller: _controller,
                     showLunar: _showLunar,
