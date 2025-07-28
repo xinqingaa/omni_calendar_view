@@ -59,8 +59,13 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
     super.initState();
     _pageController = PageController(initialPage: _calculateInitialPage());
     widget.controller.addListener(_onControllerUpdate);
-    // 将初始配置同步到控制器
-    widget.controller.toggleLunar(widget.showLunar);
+    // 修复：将状态同步操作延迟到第一帧绘制之后
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) { // 确保 widget 仍然在树中
+        // 将初始配置传入控制器
+        widget.controller.toggleLunar(widget.showLunar);
+      }
+    });
   }
 
   @override
@@ -88,16 +93,27 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
   }
 
   void _onControllerUpdate() {
+    // 关键修复：在访问 page 属性前，检查 PageController 是否已经准备好。
+    // hasClients 会在 PageController 附加到 PageView 后变为 true。
+    if (!_pageController.hasClients) {
+      // 如果控制器未准备好，我们可能仍然需要根据其他状态变化（如 showLunar）
+      // 来重建UI，所以调用 setState()。
+      setState(() {});
+      return; // 提前返回，避免访问 .page 属性。
+    }
+
     final displayedMonth = widget.controller.displayedDate;
     final currentPageMonth = _getDateForPage(_pageController.page!.round());
 
     if (displayedMonth.year != currentPageMonth.year ||
         displayedMonth.month != currentPageMonth.month) {
       final targetPage = _calculatePageForDate(displayedMonth);
+      // 这里的 hasClients 检查是多余的了，因为上面已经检查过，但保留也无妨。
       if (_pageController.hasClients) {
         _pageController.jumpToPage(targetPage);
       }
     }
+
     // 控制器的notifyListeners会触发消费者的重建，
     // 但我们在这里调用setState以确保在需要时整个控件树都会重建。
     setState(() {});
