@@ -1,3 +1,6 @@
+## 1.0.2
+* **FIX**: add  `behavior: HitTestBehavior.opaque`
+
 ## 1.0.1
 
 *   **FIX**: Fixed an exception `PageController.page cannot be accessed before a PageView is built` that could occur during widget initialization. This improves stability and performance during the first build.

@@ -94,6 +94,7 @@ class CalendarGrid extends StatelessWidget {
     }
 
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => onDateSelected(day.date),
       onLongPress: () => onDateLongPressed(day.date),
       child: Stack(
