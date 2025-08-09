@@ -1,6 +1,6 @@
 name: omni_calendar_view
 description: A pure Flutter calendar widget with powerful customization, supporting Gregorian and Lunar calendars, single date and date range selection. No third-party dependencies.
-version: 1.0.3
+version: 1.0.4
 homepage: https://gitee.com/lin-ruiqiang/omni_calendar_view
 repository: https://gitee.com/lin-ruiqiang/omni_calendar_view
 

@@ -1,5 +1,6 @@
 // lib/src/ui/calendar_header.dart
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:omni_calendar_view/src/controller/omni_calendar_controller.dart';
 import 'package:omni_calendar_view/src/ui/custom_switch.dart';
@@ -39,9 +40,8 @@ class CalendarHeader extends StatelessWidget {
 
   Widget _buildTopBar(BuildContext context) {
     final localizations = OmniLocalizations(locale);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildLeftSection(localizations),
         _buildRightSection(localizations),
@@ -50,8 +50,9 @@ class CalendarHeader extends StatelessWidget {
   }
 
   Widget _buildLeftSection(OmniLocalizations localizations) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
           children: [
@@ -95,18 +96,22 @@ class CalendarHeader extends StatelessWidget {
     if (controller.selectionType == SelectionType.range &&
         controller.selectedDateRange != null) {
       final range = controller.selectedDateRange!;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Text(
-            '${localizations.startLabel}: ${range.start.year}-${range.start.month.toString().padLeft(2, '0')}-${range.start.day.toString().padLeft(2, '0')}',
-            style:  TextStyle(fontSize: 12, color: Colors.blue.shade800 , fontWeight: FontWeight.w500 ),
+            '${range.start.year}-${range.start.month.toString().padLeft(2, '0')}-${range.start.day.toString().padLeft(2, '0')}',
+            style:  TextStyle(fontSize: 12, color: Colors.black , fontWeight: FontWeight.bold ),
           ),
-          if (range.end != range.start)
+          if (range.end != range.start)...[
+            Icon(Icons.arrow_right_alt_rounded,size: 16,),
             Text(
-              '${localizations.endLabel}: ${range.end.year}-${range.end.month.toString().padLeft(2, '0')}-${range.end.day.toString().padLeft(2, '0')}',
-              style: TextStyle(fontSize: 12, color: Colors.blue.shade800, fontWeight: FontWeight.w500 ),
+              '${range.end.year}-${range.end.month.toString().padLeft(2, '0')}-${range.end.day.toString().padLeft(2, '0')}',
+              style: TextStyle(fontSize: 12, color: Colors.black, fontWeight: FontWeight.bold ),
             ),
+          ]
+
         ],
       );
     }
@@ -115,7 +120,7 @@ class CalendarHeader extends StatelessWidget {
       final date = controller.selectedDate!;
       return Text(
         localizations.getFormattedDate(date),
-        style: TextStyle(fontSize: 14, color: Colors.blue.shade800, fontWeight: FontWeight.w500),
+        style: TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.bold),
       );
     }
 
