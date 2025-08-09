@@ -12,7 +12,7 @@ class CalendarGrid extends StatelessWidget {
   final bool showSurroundingDays;
   final Locale locale;
   final Function(DateTime) onDateSelected;
-  final Function(DateTime) onDateLongPressed;
+  // final Function(DateTime) onDateLongPressed;
 
   const CalendarGrid({
     super.key,
@@ -21,7 +21,6 @@ class CalendarGrid extends StatelessWidget {
     required this.showSurroundingDays,
     required this.locale,
     required this.onDateSelected,
-    required this.onDateLongPressed,
   });
 
   @override
@@ -96,7 +95,6 @@ class CalendarGrid extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => onDateSelected(day.date),
-      onLongPress: () => onDateLongPressed(day.date),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -167,15 +165,18 @@ class CalendarGrid extends StatelessWidget {
         lunarDate: LunarUtil.getLunarDayString(date),
       );
 
-      // 更新选择状态
       if (controller.selectionType == SelectionType.single && controller.selectedDate != null) {
         day.isSelected = DateUtils.isSameDay(date, controller.selectedDate);
       } else if (controller.selectionType == SelectionType.range && controller.selectedDateRange != null) {
         final range = controller.selectedDateRange!;
         day.isStartDate = DateUtils.isSameDay(date, range.start);
         day.isEndDate = DateUtils.isSameDay(date, range.end);
-        day.isInRange = date.isAfter(range.start) && date.isBefore(range.end);
+        day.isInRange = (date.isAfter(range.start) && date.isBefore(range.end)) ||
+            DateUtils.isSameDay(date, range.start) ||
+            DateUtils.isSameDay(date, range.end);
         day.isSelected = day.isStartDate || day.isEndDate;
+
+        day.isInRange = date.isAfter(range.start) && date.isBefore(range.end);
       }
 
       days.add(day);

@@ -6,23 +6,21 @@ enum SelectionType { single, range }
 class OmniCalendarController extends ChangeNotifier {
   // 内部状态
   DateTime _displayedDate;
-  DateTime? _selectedDate;
   DateTime? _startDate;
   DateTime? _endDate;
-  DateTime? _rangeAnchorDate; // 创建范围选择时的“锚点”日期
   bool _showLunar = true;
   SelectionType _selectionType = SelectionType.single;
 
   OmniCalendarController({DateTime? initialDate})
       : _displayedDate = initialDate ?? DateTime.now() {
     // 设置初始选中日期为当天
-    _selectedDate = DateTime(
+    _startDate = DateTime(
         _displayedDate.year, _displayedDate.month, _displayedDate.day);
   }
 
   // 外部查询的Getters
   DateTime get displayedDate => _displayedDate;
-  DateTime? get selectedDate => _selectedDate;
+  DateTime? get selectedDate => (_selectionType == SelectionType.single) ? _startDate : null;
   DateTimeRange? get selectedDateRange =>
       _startDate != null && _endDate != null
           ? DateTimeRange(start: _startDate!, end: _endDate!)
@@ -51,46 +49,32 @@ class OmniCalendarController extends ChangeNotifier {
   }
 
   void selectDate(DateTime date) {
-    _selectionType = SelectionType.single;
-    _selectedDate = date;
-    _startDate = null;
-    _endDate = null;
-    _rangeAnchorDate = null; // 清除范围选择的锚点
-    notifyListeners();
-  }
-
-  void handleLongPress(DateTime longPressedDate) {
-    // 只有在单选模式下且有已选日期时，才能创建或修改范围
-    if (_selectionType == SelectionType.single && _selectedDate != null) {
-      // 这是第一次长按，创建一个新的范围
-      _rangeAnchorDate = _selectedDate; // 将当前单选日期设为锚点
-      _updateRange(longPressedDate);
-    } else if (_selectionType == SelectionType.range && _rangeAnchorDate != null) {
-      // 范围已存在，修改或取消它
-      // 确定当前长按的日期是否是范围的端点之一
-      final isStart = DateUtils.isSameDay(longPressedDate, _startDate);
-      final isEnd = DateUtils.isSameDay(longPressedDate, _endDate);
-
-      if (isStart || isEnd) {
-        // 如果长按的是范围的端点，则取消范围，并恢复到锚点日期的单选状态
-        selectDate(_rangeAnchorDate!);
+    // Case 1: 当前已选定一个完整的范围。
+    // 任何新的点击都将重置选择，并将当前点击的日期作为新的单选起点。
+    if (_startDate != null && _endDate != null) {
+      _selectionType = SelectionType.single;
+      _startDate = date;
+      _endDate = null;
+    }
+    // Case 2: 当前只有一个起始点被选中（单选模式）。
+    // 新的点击将与该起始点形成一个范围。
+    else if (_startDate != null) {
+      _selectionType = SelectionType.range;
+      // 比较新点击的日期和已有的起始点，确保 _startDate 在前
+      if (date.isBefore(_startDate!)) {
+        _endDate = _startDate;
+        _startDate = date;
       } else {
-        // 如果长按的是新日期，则更新范围
-        _updateRange(longPressedDate);
+        _endDate = date;
       }
     }
-    notifyListeners();
-  }
-
-  void _updateRange(DateTime secondDate) {
-    _selectionType = SelectionType.range;
-    _selectedDate = null; // 清除单选状态
-    if (secondDate.isBefore(_rangeAnchorDate!)) {
-      _startDate = secondDate;
-      _endDate = _rangeAnchorDate;
-    } else {
-      _startDate = _rangeAnchorDate;
-      _endDate = secondDate;
+    // Case 3: 当前没有任何日期被选中。
+    // 将当前点击的日期作为单选的起点。
+    else {
+      _selectionType = SelectionType.single;
+      _startDate = date;
+      _endDate = null;
     }
+    notifyListeners();
   }
 }

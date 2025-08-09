@@ -154,6 +154,25 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
     }
   }
 
+  void _goToPreviousMonth() {
+    // 检查 PageController 是否已附加到 PageView
+    if (_pageController.hasClients) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _goToNextMonth() {
+    if (_pageController.hasClients) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +186,8 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
           controller: widget.controller,
           onHeaderTap: widget.onHeaderTap,
           locale: widget.locale,
+          onPreviousMonthPressed: _goToPreviousMonth,
+          onNextMonthPressed: _goToNextMonth,
         ),
         WeekdayRow(locale: widget.locale),
         LayoutBuilder(
@@ -193,17 +214,26 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
                     showSurroundingDays: widget.showSurroundingDays,
                     locale: widget.locale,
                     onDateSelected: (date) {
+                      // 调用控制器更新状态
                       widget.controller.selectDate(date);
-                      widget.onDateSelected?.call(date);
-                      _handlePageTransition(date);
-                    },
-                    onDateLongPressed: (date) {
-                      widget.controller.handleLongPress(date);
-                      if (widget.onDateRangeSelected != null && widget.controller.selectedDateRange != null) {
-                        widget.onDateRangeSelected!(widget.controller.selectedDateRange!);
+
+                      // 根据更新后的状态，触发对应的外部回调
+                      if (widget.controller.selectionType == SelectionType.single) {
+                        // 触发单选回调
+                        if (widget.controller.selectedDate != null) {
+                          widget.onDateSelected?.call(widget.controller.selectedDate!);
+                        }
+                      } else if (widget.controller.selectionType == SelectionType.range) {
+                        // 触发范围选择回调
+                        if (widget.controller.selectedDateRange != null) {
+                          widget.onDateRangeSelected?.call(widget.controller.selectedDateRange!);
+                        }
                       }
+
+                      // 处理可能的翻页动画
                       _handlePageTransition(date);
                     },
+
                   );
                 },
               ),

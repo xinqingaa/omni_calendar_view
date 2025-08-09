@@ -9,12 +9,16 @@ class CalendarHeader extends StatelessWidget {
   final OmniCalendarController controller;
   final VoidCallback? onHeaderTap;
   final Locale locale;
+  final VoidCallback onPreviousMonthPressed;
+  final VoidCallback onNextMonthPressed;
 
   const CalendarHeader({
     super.key,
     required this.controller,
     required this.locale,
     this.onHeaderTap,
+    required this.onPreviousMonthPressed,
+    required this.onNextMonthPressed,
   });
 
   @override
@@ -46,25 +50,42 @@ class CalendarHeader extends StatelessWidget {
   }
 
   Widget _buildLeftSection(OmniLocalizations localizations) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: onHeaderTap,
-          child: Text(
-            localizations.getYearMonth(
-                controller.displayedDate.year, controller.displayedDate.month),
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
+        Row(
+          children: [
+            IconButton(
+              onPressed: onPreviousMonthPressed,
+              icon: Icon(Icons.chevron_left),
+            ),
+            GestureDetector(
+              onTap: onHeaderTap,
+              child: Text(
+                localizations.getYearMonth(
+                    controller.displayedDate.year, controller.displayedDate.month),
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            IconButton(
+              onPressed:onNextMonthPressed,
+              icon: Icon(Icons.chevron_right),
+            ),
+          ],
         ),
+
         // 仅在中文环境下显示开关
         if (localizations.isChinese) ...[
-          const SizedBox(width: 8),
-          Text(localizations.lunarLabel, style: TextStyle(fontSize: 12 , fontWeight: FontWeight.w500 )),
-          const SizedBox(width: 4),
-          CustomSwitch(
-            value: controller.showLunar,
-            onChanged: (value) => controller.toggleLunar(value),
-          ),
+          Row(
+            children: [
+              CustomSwitch(
+                value: controller.showLunar,
+                onChanged: (value) => controller.toggleLunar(value),
+              ),
+              const SizedBox(width: 8,),
+              Text(localizations.lunarLabel, style: TextStyle(fontSize: 12 , fontWeight: FontWeight.bold )),
+            ],
+          )
         ]
       ],
     );

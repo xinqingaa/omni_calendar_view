@@ -16,7 +16,7 @@ class OmniLocalizations {
       'year_month_format': (int year, int month) => '${_getEnMonth(month)} $year',
       'date_format': (DateTime date) {
         final weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')} ${weekdays[date.weekday % 7]}';
+        return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} ${weekdays[date.weekday % 7]}';
       }
     },
     'zh': {
@@ -28,7 +28,7 @@ class OmniLocalizations {
       '${year}年${month.toString().padLeft(2, '0')}月',
       'date_format': (DateTime date) {
         final weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-        return '${date.year}.${date.month.toString().padLeft(2, '0')}.${date.day.toString().padLeft(2, '0')}  星期${weekdays[date.weekday % 7]}';
+        return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}  星期${weekdays[date.weekday % 7]}';
       }
     },
   };
