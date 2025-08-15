@@ -1,3 +1,8 @@
+## 1.0.5
+> 2025-8.15
+
+**fix**  Handling the display of boundary dates
+
 ## 1.0.4
 > 2025-08-09
 

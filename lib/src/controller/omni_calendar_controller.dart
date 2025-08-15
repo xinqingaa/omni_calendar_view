@@ -57,15 +57,24 @@ class OmniCalendarController extends ChangeNotifier {
       _endDate = null;
     }
     // Case 2: 当前只有一个起始点被选中（单选模式）。
-    // 新的点击将与该起始点形成一个范围。
     else if (_startDate != null) {
-      _selectionType = SelectionType.range;
-      // 比较新点击的日期和已有的起始点，确保 _startDate 在前
-      if (date.isBefore(_startDate!)) {
-        _endDate = _startDate;
-        _startDate = date;
+      // **【修复】** 检查新点击的日期是否与已有的起始点是同一天。
+      if (DateUtils.isSameDay(date, _startDate!)) {
+        // 如果是同一天，我们什么都不做，或者说保持单选状态。
+        // 这样就避免了创建一个 (_startDate, _startDate) 的范围。
+        // 为了逻辑清晰，我们明确地重置为单选状态。
+        _selectionType = SelectionType.single;
+        _endDate = null; // 确保endDate为空
       } else {
-        _endDate = date;
+        // 如果是不同的日期，则与该起始点形成一个范围。
+        _selectionType = SelectionType.range;
+        // 比较新点击的日期和已有的起始点，确保 _startDate 在前
+        if (date.isBefore(_startDate!)) {
+          _endDate = _startDate;
+          _startDate = date;
+        } else {
+          _endDate = date;
+        }
       }
     }
     // Case 3: 当前没有任何日期被选中。

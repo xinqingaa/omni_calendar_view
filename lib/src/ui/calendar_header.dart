@@ -98,17 +98,16 @@ class CalendarHeader extends StatelessWidget {
       final range = controller.selectedDateRange!;
       return Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           Text(
             '${range.start.year}-${range.start.month.toString().padLeft(2, '0')}-${range.start.day.toString().padLeft(2, '0')}',
-            style:  TextStyle(fontSize: 12, color: Colors.black , fontWeight: FontWeight.bold ),
+            style:  TextStyle(fontSize: 14, color: Colors.black , fontWeight: FontWeight.bold ),
           ),
           if (range.end != range.start)...[
             Icon(Icons.arrow_right_alt_rounded,size: 16,),
             Text(
               '${range.end.year}-${range.end.month.toString().padLeft(2, '0')}-${range.end.day.toString().padLeft(2, '0')}',
-              style: TextStyle(fontSize: 12, color: Colors.black, fontWeight: FontWeight.bold ),
+              style: TextStyle(fontSize: 14, color: Colors.black, fontWeight: FontWeight.bold ),
             ),
           ]
 
