@@ -89,6 +89,7 @@ class _ExamplePageState extends State<ExamplePage> {
                     controller: _controller,
                     showLunar: _showLunar,
                     showSurroundingDays: _showSurroundingDays,
+                    selectionType: SelectionType.range,
                     locale: _locale,
                     onDateSelected: (date) {
                       print('单选: ${date.toLocal()}');

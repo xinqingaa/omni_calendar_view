@@ -12,7 +12,6 @@ class CalendarGrid extends StatelessWidget {
   final bool showSurroundingDays;
   final Locale locale;
   final Function(DateTime) onDateSelected;
-  // final Function(DateTime) onDateLongPressed;
 
   const CalendarGrid({
     super.key,
@@ -78,7 +77,7 @@ class CalendarGrid extends StatelessWidget {
       rangeDecoration = BoxDecoration(color: color, borderRadius: borderRadius);
     }
 
-    // 2. 确定文本颜色和样式
+    // 确定文本颜色和样式
     Color textColor = day.isCurrentMonth ? Colors.black : Colors.grey.shade400;
     double fontSize = 14;
     FontWeight fontWeight = FontWeight.bold;

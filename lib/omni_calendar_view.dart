@@ -13,6 +13,9 @@ class OmniCalendarView extends StatefulWidget {
   /// 控制器，用于外部控制和状态查询
   final OmniCalendarController controller;
 
+  /// 选择模式
+  final SelectionType selectionType;
+
   /// 是否显示非本月的日期
   final bool showSurroundingDays;
 
@@ -36,6 +39,7 @@ class OmniCalendarView extends StatefulWidget {
 
   const OmniCalendarView({
     super.key,
+    this.selectionType = SelectionType.single,
     required this.controller,
     this.showSurroundingDays = true,
     this.showLunar = false,
@@ -64,6 +68,7 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
       if (mounted) { // 确保 widget 仍然在树中
         // 将初始配置传入控制器
         widget.controller.toggleLunar(widget.showLunar);
+        widget.controller.setSelectionType(widget.selectionType); // 同步选择模式
       }
     });
   }
@@ -78,6 +83,9 @@ class _OmniCalendarViewState extends State<OmniCalendarView> {
     // 如果外部控件的showLunar属性改变，则更新控制器
     if (widget.showLunar != oldWidget.showLunar) {
       widget.controller.toggleLunar(widget.showLunar);
+    }
+    if (widget.selectionType != oldWidget.selectionType) {
+      widget.controller.setSelectionType(widget.selectionType); // 同步选择模式
     }
     // 如果语言环境改变，只需重建即可
     if (widget.locale != oldWidget.locale) {

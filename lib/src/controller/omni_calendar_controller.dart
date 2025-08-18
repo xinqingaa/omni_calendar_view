@@ -11,8 +11,11 @@ class OmniCalendarController extends ChangeNotifier {
   bool _showLunar = true;
   SelectionType _selectionType = SelectionType.single;
 
-  OmniCalendarController({DateTime? initialDate})
-      : _displayedDate = initialDate ?? DateTime.now() {
+  OmniCalendarController({
+    DateTime? initialDate,
+    SelectionType initialSelectionType = SelectionType.single,
+  }) : _displayedDate = initialDate ?? DateTime.now() ,
+        _selectionType = initialSelectionType{
     // 设置初始选中日期为当天
     _startDate = DateTime(
         _displayedDate.year, _displayedDate.month, _displayedDate.day);
@@ -21,10 +24,15 @@ class OmniCalendarController extends ChangeNotifier {
   // 外部查询的Getters
   DateTime get displayedDate => _displayedDate;
   DateTime? get selectedDate => (_selectionType == SelectionType.single) ? _startDate : null;
-  DateTimeRange? get selectedDateRange =>
-      _startDate != null && _endDate != null
-          ? DateTimeRange(start: _startDate!, end: _endDate!)
-          : null;
+  DateTimeRange? get selectedDateRange {
+    if (_selectionType == SelectionType.range && _startDate != null) {
+      // 如果endDate为空（即范围选择未完成），返回一个单日范围
+      final end = _endDate ?? _startDate!;
+      return DateTimeRange(start: _startDate!, end: end);
+    }
+    return null;
+  }
+
   bool get showLunar => _showLunar;
   SelectionType get selectionType => _selectionType;
 
@@ -33,6 +41,23 @@ class OmniCalendarController extends ChangeNotifier {
     _displayedDate = DateTime(date.year, date.month, 1);
     notifyListeners();
   }
+
+  // 允许外部动态设置选择模式
+  void setSelectionType(SelectionType type) {
+    if (_selectionType != type) {
+      _selectionType = type;
+      // 从范围切换到单选时，清除结束日期，只保留开始日期
+      if (type == SelectionType.single) {
+        _endDate = null;
+      }
+      // 模式切换时，最好重置选择，以避免不一致的状态
+      // 如果您希望保留startDate，可以注释掉下面两行
+      // _startDate = null;
+      // _endDate = null;
+      notifyListeners();
+    }
+  }
+
 
   // 内部方法，由UI/控件调用
   void toggleLunar(bool value) {
@@ -49,40 +74,37 @@ class OmniCalendarController extends ChangeNotifier {
   }
 
   void selectDate(DateTime date) {
-    // Case 1: 当前已选定一个完整的范围。
-    // 任何新的点击都将重置选择，并将当前点击的日期作为新的单选起点。
-    if (_startDate != null && _endDate != null) {
-      _selectionType = SelectionType.single;
-      _startDate = date;
-      _endDate = null;
-    }
-    // Case 2: 当前只有一个起始点被选中（单选模式）。
-    else if (_startDate != null) {
-      // **【修复】** 检查新点击的日期是否与已有的起始点是同一天。
-      if (DateUtils.isSameDay(date, _startDate!)) {
-        // 如果是同一天，我们什么都不做，或者说保持单选状态。
-        // 这样就避免了创建一个 (_startDate, _startDate) 的范围。
-        // 为了逻辑清晰，我们明确地重置为单选状态。
-        _selectionType = SelectionType.single;
-        _endDate = null; // 确保endDate为空
-      } else {
-        // 如果是不同的日期，则与该起始点形成一个范围。
-        _selectionType = SelectionType.range;
-        // 比较新点击的日期和已有的起始点，确保 _startDate 在前
-        if (date.isBefore(_startDate!)) {
-          _endDate = _startDate;
+    switch (_selectionType) {
+      case SelectionType.single:
+      // 单选模式逻辑：始终只更新 _startDate
+        _startDate = date;
+        _endDate = null; // 确保 _endDate 为空
+        break;
+      case SelectionType.range:
+      // 范围选择模式逻辑
+      // Case 1: 尚未选择任何日期，或已完成一次范围选择。
+      // 将当前点击设为新的起始点。
+        if (_startDate == null || (_startDate != null && _endDate != null)) {
           _startDate = date;
-        } else {
-          _endDate = date;
+          _endDate = null;
         }
-      }
-    }
-    // Case 3: 当前没有任何日期被选中。
-    // 将当前点击的日期作为单选的起点。
-    else {
-      _selectionType = SelectionType.single;
-      _startDate = date;
-      _endDate = null;
+        // Case 2: 已经选择了一个起始点。
+        else {
+          // 如果点击了同一起始点，可以考虑取消选择或什么都不做。
+          // 这里我们选择什么都不做，用户可以再次点击来开始新的选择。
+          if (DateUtils.isSameDay(date, _startDate!)) {
+            return; // 什么都不做
+          }
+
+          // 确定范围的开始和结束
+          if (date.isBefore(_startDate!)) {
+            _endDate = _startDate;
+            _startDate = date;
+          } else {
+            _endDate = date;
+          }
+        }
+        break;
     }
     notifyListeners();
   }
