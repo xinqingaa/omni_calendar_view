@@ -1,6 +1,3 @@
-// lib/src/ui/calendar_header.dart
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:omni_calendar_view/src/controller/omni_calendar_controller.dart';
 import 'package:omni_calendar_view/src/ui/custom_switch.dart';
@@ -24,7 +21,6 @@ class CalendarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 使用 AnimatedBuilder 监听控制器变化
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
@@ -75,8 +71,8 @@ class CalendarHeader extends StatelessWidget {
           ],
         ),
 
-        // 仅在中文环境下显示开关
-        if (localizations.isChinese) ...[
+        // 仅在中文环境下 且 显示农历时 显示开关
+        if (localizations.isChinese && controller.showLunar) ...[
           Row(
             children: [
               CustomSwitch(

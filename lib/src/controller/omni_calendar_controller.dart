@@ -1,6 +1,6 @@
-// lib/src/controller/omni_calendar_controller.dart
 import 'package:flutter/material.dart';
 
+/// 选择模式  single: 单选 range: 范围选择
 enum SelectionType { single, range }
 
 class OmniCalendarController extends ChangeNotifier {

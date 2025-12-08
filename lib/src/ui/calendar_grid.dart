@@ -1,5 +1,3 @@
-// lib/src/ui/calendar_grid.dart
-
 import 'package:flutter/material.dart';
 import 'package:omni_calendar_view/src/controller/omni_calendar_controller.dart';
 import 'package:omni_calendar_view/src/models/calendar_day.dart';
@@ -104,12 +102,13 @@ class CalendarGrid extends StatelessWidget {
               decoration: rangeDecoration,
             ),
 
-          // 第二层：在端点上绘制深色的圆形背景
+          // 第二层：在端点上绘制深色的圆形背景 保证是
           if (day.isSelected)
-           Container(
+            Container(
+              alignment: Alignment.center, 
               decoration: BoxDecoration(
                 color: Colors.blue.shade300,
-                borderRadius: BorderRadius.circular(100), // 在正方形上应用，会变成完美的圆形
+                shape: BoxShape.circle,
               ),
             ),
 
@@ -133,7 +132,7 @@ class CalendarGrid extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       color: day.isInRange || day.isSelected
-                          ? textColor.withOpacity(0.8)
+                          ? textColor.withValues(alpha: 0.8)
                           : (day.isCurrentMonth
                           ? Colors.grey.shade600
                           : Colors.grey.shade400),
