@@ -1,3 +1,6 @@
+## 1.0.7
+- Optimize the experience
+
 ## 1.0.6
 > 2025-8.15
 
